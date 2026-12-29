@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('Productos')}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{layout/navbar :: navbar}"></nav>
+
+<style>
+    :root {
+        --shop-ink: #141414;
+        --shop-ink-soft: #252521;
+        --shop-charcoal: #0F100E;
+
+        --shop-muted: #686860;
+        --shop-muted-light: #8D8B82;
+
+        --shop-paper: #FFFDF8;
+        --shop-soft: #F7F2EA;
+        --shop-soft-2: #EEF2EB;
+        --shop-cream: #F3EDE2;
+
+        --shop-line: rgba(20, 20, 20, .10);
+        --shop-line-strong: rgba(20, 20, 20, .18);
+
+        --shop-sage: #8FA386;
+        --shop-sage-light: #A7B8A1;
+        --shop-sage-dark: #52634D;
+        --shop-sage-deep: #3F4D3B;
+        --shop-sage-soft: rgba(143, 163, 134, .18);
+
+        --shop-danger: #8A2F38;
+        --shop-danger-dark: #6F2029;
+
+        --shop-shadow: 0 18px 45px rgba(20, 20, 20, .08);
+        --shop-shadow-hover: 0 28px 70px rgba(20, 20, 20, .16);
+        --shop-shadow-cta: 0 16px 34px rgba(63, 77, 59, .30);
+    }
+
+    .shop-page {
+        color: var(--shop-ink);
+        background:
+                radial-gradient(circle at top left, rgba(143, 163, 134, .22), transparent 34rem),
+                radial-gradient(circle at 85% 8%, rgba(255, 253, 248, .90), transparent 28rem),
+                linear-gradient(180deg, var(--shop-paper) 0%, var(--shop-soft) 46%, #ffffff 100%);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+    }
+
+    .luxury-container {
+        max-width: 1220px;
+    }
+
+    .hero-carousel {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 4.8rem;
+        background: var(--shop-charcoal);
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
+        box-shadow: 0 28px 80px rgba(20, 20, 20, .24);
+    }
+
+    .hero-carousel::after {
+        content: "";
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        bottom: 0;
+        z-index: 3;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(143, 163, 134, .75), transparent);
+        pointer-events: none;
+    }
+
+    .hero-carousel .carousel-item {
+        height: clamp(430px, 62vw, 700px);
+        min-height: 430px;
+        background: var(--shop-charcoal);
+    }
+
+    .hero-carousel video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(.78) contrast(1.08) brightness(.60);
+        transform: scale(1.015);
+    }
+
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        background:
+                linear-gradient(90deg, rgba(8, 9, 8, .86) 0%, rgba(8, 9, 8, .58) 40%, rgba(8, 9, 8, .18) 74%, rgba(8, 9, 8, .52) 100%),
+                linear-gradient(180deg, rgba(8, 9, 8, .18), rgba(8, 9, 8, .52));
+        pointer-events: none;
+    }
+
+    .hero-copy {
+        width: min(92%, 1180px);
+        margin: 0 auto;
+        color: #fff;
+        pointer-events: auto;
+    }
+
+    .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: 1rem;
+        color: rgba(255, 255, 255, .86);
+        font-size: .76rem;
+        font-weight: 800;
+        letter-spacing: .24em;
+        text-transform: uppercase;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+        content: "";
+        width: 2.8rem;
+        height: 1px;
+        background: rgba(143, 163, 134, .95);
+    }
+
+    .hero-title {
+        max-width: 780px;
+        margin: 0;
+        color: #fff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.9rem, 7vw, 6.9rem);
+        line-height: .90;
+        letter-spacing: -.06em;
+        font-weight: 500;
+        text-wrap: balance;
+    }
+
+    .hero-text {
+        max-width: 570px;
+        margin: 1.35rem 0 2.1rem;
+        color: rgba(255, 255, 255, .80);
+        font-size: clamp(1rem, 1.7vw, 1.18rem);
+        line-height: 1.75;
+    }
+
+    .btn-luxury,
+    .btn-luxury-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        min-height: 48px;
+        padding: .82rem 1.35rem;
+        border-radius: 999px;
+        font-size: .78rem;
+        font-weight: 850;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+                transform .22s ease,
+                box-shadow .22s ease,
+                background-color .22s ease,
+                border-color .22s ease,
+                color .22s ease,
+                opacity .22s ease;
+    }
+
+    .btn-luxury {
+        border: 1px solid var(--shop-sage-dark);
+        background: linear-gradient(135deg, var(--shop-sage) 0%, var(--shop-sage-dark) 100%);
+        color: #fff;
+        box-shadow: var(--shop-shadow-cta);
+    }
+
+    .btn-luxury:hover {
+        transform: translateY(-2px);
+        border-color: var(--shop-sage-deep);
+        background: linear-gradient(135deg, var(--shop-sage-dark) 0%, var(--shop-sage-deep) 100%);
+        color: #fff;
+        box-shadow: 0 22px 46px rgba(63, 77, 59, .38);
+    }
+
+    .btn-luxury:active {
+        transform: translateY(0);
+        box-shadow: 0 10px 24px rgba(63, 77, 59, .26);
+    }
+
+    .btn-luxury:focus-visible,
+    .btn-luxury-outline:focus-visible {
+        outline: 0;
+        box-shadow:
+                0 0 0 .22rem rgba(143, 163, 134, .32),
+                var(--shop-shadow-cta);
+    }
+
+    .btn-luxury-outline {
+        border: 1px solid rgba(82, 99, 77, .38);
+        background: rgba(143, 163, 134, .10);
+        color: var(--shop-sage-deep);
+        backdrop-filter: blur(12px);
+    }
+
+    .btn-luxury-outline:hover {
+        transform: translateY(-2px);
+        border-color: var(--shop-sage-dark);
+        background: var(--shop-sage-dark);
+        color: #fff;
+        box-shadow: 0 16px 34px rgba(63, 77, 59, .22);
+    }
+
+    .hero-copy .btn-luxury-outline {
+        border-color: rgba(255, 255, 255, .34);
+        background: rgba(255, 255, 255, .08);
+        color: #fff;
+    }
+
+    .hero-copy .btn-luxury-outline:hover {
+        border-color: var(--shop-sage-light);
+        background: rgba(143, 163, 134, .26);
+        color: #fff;
+    }
+
+    .hero-carousel .carousel-indicators {
+        z-index: 4;
+        margin-bottom: 1.6rem;
+    }
+
+    .hero-carousel .carousel-indicators [data-bs-target] {
+        width: 2.4rem;
+        height: 2px;
+        border: 0;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, .46);
+    }
+
+    .hero-carousel .carousel-indicators .active {
+        background-color: var(--shop-sage-light);
+    }
+
+    .hero-carousel .carousel-control-prev,
+    .hero-carousel .carousel-control-next {
+        z-index: 5;
+        width: 8%;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 1.85rem;
+    }
+
+    .section-kicker {
+        color: var(--shop-sage-dark);
+        font-size: .76rem;
+        font-weight: 850;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+    }
+
+    .section-title {
+        margin: .35rem 0 0;
+        color: var(--shop-ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2rem, 4vw, 3.7rem);
+        line-height: .98;
+        letter-spacing: -.048em;
+        font-weight: 500;
+        text-wrap: balance;
+    }
+
+    .section-description {
+        max-width: 620px;
+        color: var(--shop-muted);
+        line-height: 1.75;
+    }
+
+    .result-pill,
+    .brand-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .45rem;
+        border: 1px solid rgba(82, 99, 77, .18);
+        border-radius: 999px;
+        background: rgba(255, 253, 248, .82);
+        color: var(--shop-muted);
+        font-size: .76rem;
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        box-shadow: 0 10px 22px rgba(20, 20, 20, .04);
+    }
+
+    .result-pill {
+        padding: .75rem 1rem;
+    }
+
+    .brand-pill {
+        padding: .46rem .72rem;
+    }
+
+    .offer-block {
+        position: relative;
+        margin-bottom: 4.9rem;
+        padding: clamp(1.15rem, 3vw, 2.05rem);
+        overflow: hidden;
+        border: 1px solid rgba(143, 163, 134, .34);
+        border-radius: 32px;
+        background:
+                radial-gradient(circle at top right, rgba(143, 163, 134, .28), transparent 28rem),
+                linear-gradient(135deg, rgba(255, 253, 248, .98), rgba(247, 242, 234, .94));
+        box-shadow: var(--shop-shadow);
+    }
+
+    .offer-block::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: clamp(1.15rem, 3vw, 2.05rem);
+        right: clamp(1.15rem, 3vw, 2.05rem);
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(143, 163, 134, .95), transparent);
+    }
+
+    .offer-block::after {
+        content: "";
+        position: absolute;
+        right: -8rem;
+        bottom: -8rem;
+        width: 18rem;
+        height: 18rem;
+        border-radius: 50%;
+        background: rgba(143, 163, 134, .12);
+        pointer-events: none;
+    }
+
+    .offer-card,
+    .product-card {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--shop-line);
+        border-radius: 26px;
+        background: rgba(255, 253, 248, .94);
+        box-shadow: 0 14px 34px rgba(20, 20, 20, .07);
+        transition:
+                transform .24s ease,
+                box-shadow .24s ease,
+                border-color .24s ease,
+                background-color .24s ease;
+    }
+
+    .offer-card::before,
+    .product-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: inherit;
+        border: 1px solid transparent;
+        pointer-events: none;
+        transition: border-color .24s ease;
+    }
+
+    .offer-card:hover,
+    .product-card:hover {
+        transform: translateY(-7px);
+        border-color: rgba(82, 99, 77, .38);
+        background: #fff;
+        box-shadow: var(--shop-shadow-hover);
+    }
+
+    .offer-card:hover::before,
+    .product-card:hover::before {
+        border-color: rgba(143, 163, 134, .40);
+    }
+
+    .offer-media,
+    .product-media {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background:
+                radial-gradient(circle at center, #ffffff 0%, #FAF7F0 52%, #EEF2EB 100%);
+    }
+
+    .offer-media {
+        height: 190px;
+        padding: 1.2rem;
+    }
+
+    .product-media {
+        height: 292px;
+    }
+
+    .offer-media::after,
+    .product-media::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 42%;
+        background: linear-gradient(180deg, transparent, rgba(20, 20, 20, .05));
+        pointer-events: none;
+    }
+
+    .offer-media img,
+    .product-media img {
+        width: 100%;
+        height: 100%;
+        transition: transform .38s ease, filter .38s ease;
+    }
+
+    .offer-media img {
+        object-fit: contain;
+    }
+
+    .product-media img {
+        object-fit: cover;
+    }
+
+    .offer-card:hover img,
+    .product-card:hover img {
+        transform: scale(1.045);
+        filter: saturate(.94) contrast(1.04);
+    }
+
+    .discount-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .5rem .72rem;
+        border: 1px solid rgba(255, 255, 255, .46);
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--shop-danger) 0%, var(--shop-danger-dark) 100%);
+        color: #fff;
+        font-size: .74rem;
+        font-weight: 900;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+        box-shadow: 0 12px 26px rgba(122, 46, 53, .28);
+        backdrop-filter: blur(10px);
+    }
+
+    .card-body-premium {
+        position: relative;
+        z-index: 2;
+        padding: 1.18rem 1.18rem 1.3rem;
+    }
+
+    .product-title {
+        margin: 0;
+        color: var(--shop-ink);
+        font-size: 1rem;
+        font-weight: 800;
+        line-height: 1.35;
+        letter-spacing: -.01em;
+    }
+
+    .offer-card .product-title {
+        font-size: .98rem;
+    }
+
+    .price-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: .55rem;
+        margin-top: .95rem;
+    }
+
+    .price-old {
+        color: var(--shop-muted-light);
+        font-size: .86rem;
+        text-decoration: line-through;
+    }
+
+    .price-current {
+        color: var(--shop-ink);
+        font-size: 1.28rem;
+        font-weight: 900;
+        letter-spacing: -.035em;
+    }
+
+    .price-current.is-sale {
+        color: var(--shop-danger);
+    }
+
+    .card-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: .65rem;
+        margin-top: 1.15rem;
+    }
+
+    .card-actions .btn-luxury {
+        width: 100%;
+        min-height: 46px;
+        justify-content: center;
+    }
+
+    .card-actions .btn-luxury-outline {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+    }
+
+    .catalog-grid {
+        margin-bottom: 5rem;
+    }
+
+    .product-card .card-body-premium {
+        display: flex;
+        min-height: 258px;
+        flex-direction: column;
+    }
+
+    .product-card .card-actions {
+        margin-top: auto;
+        padding-top: 1.1rem;
+    }
+
+    .product-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .8rem;
+        margin-bottom: .9rem;
+    }
+
+    .category-chip {
+        color: var(--shop-sage-dark);
+        font-size: .74rem;
+        font-weight: 850;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+
+    .empty-state {
+        border: 1px dashed rgba(82, 99, 77, .28);
+        border-radius: 30px;
+        background:
+                radial-gradient(circle at top, rgba(143, 163, 134, .14), transparent 20rem),
+                rgba(255, 253, 248, .82);
+        padding: 3.2rem 1.5rem;
+        text-align: center;
+        box-shadow: var(--shop-shadow);
+    }
+
+    .empty-state i {
+        color: var(--shop-sage-dark);
+        font-size: 2.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        color: var(--shop-muted);
+        margin-bottom: 0;
+    }
+
+    .premium-control {
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(82, 99, 77, .24);
+        border-radius: 999px;
+        background-color: rgb(12 10 5 / 0.94);
+        box-shadow: 0 12px 26px rgba(20, 20, 20, .12);
+        background-size: 46%;
+        filter: invert(1) grayscale(1);
+        transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+
+    .premium-control:hover {
+        transform: translateY(-1px);
+        background-color: #650404;
+        box-shadow: 0 16px 34px rgba(20, 20, 20, .18);
+    }
+
+    #discountCarousel .carousel-control-prev,
+    #discountCarousel .carousel-control-next {
+        width: 3.2rem;
+    }
+
+    #discountCarousel .carousel-control-prev {
+        left: -.35rem;
+    }
+
+    #discountCarousel .carousel-control-next {
+        right: -.35rem;
+    }
+
+    @media (max-width: 991.98px) {
+        .section-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .product-media {
+            height: 245px;
+        }
+
+        .product-card .card-body-premium {
+            min-height: 240px;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .hero-carousel {
+            margin-bottom: 3.2rem;
+        }
+
+        .hero-carousel .carousel-item {
+            min-height: 460px;
+        }
+
+        .hero-copy {
+            width: min(88%, 540px);
+        }
+
+        .eyebrow {
+            gap: .55rem;
+            font-size: .70rem;
+            letter-spacing: .18em;
+        }
+
+        .eyebrow::before,
+        .eyebrow::after {
+            width: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2.6rem, 15vw, 4.2rem);
+        }
+
+        .hero-text {
+            font-size: .98rem;
+        }
+
+        .btn-luxury,
+        .btn-luxury-outline {
+            width: 100%;
+        }
+
+        .offer-block {
+            border-radius: 24px;
+        }
+
+        .offer-media,
+        .product-media {
+            height: 224px;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 10vw, 3rem);
+        }
+
+        #discountCarousel .carousel-control-prev,
+        #discountCarousel .carousel-control-next {
+            display: none;
+        }
+    }
+</style>
+<main class="shop-page flex-grow-1">
+
+    <section id="carouselExampleIndicators" class="carousel slide hero-carousel" data-bs-ride="carousel" aria-label="Colecciones destacadas">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <video th:src="@{/images/videoverano.mp4}" autoplay loop muted playsinline preload="metadata"></video>
+            </div>
+            <div class="carousel-item">
+                <video th:src="@{/images/videoverano.mp4}" autoplay loop muted playsinline preload="metadata"></video>
+            </div>
+            <div class="carousel-item">
+                <video th:src="@{/images/videoverano.mp4}" autoplay loop muted playsinline preload="metadata"></video>
+            </div>
+        </div>
+
+        <div class="hero-overlay">
+            <div class="hero-copy">
+                <span class="eyebrow">Nueva temporada</span>
+                <h1 class="hero-title">Selección curada para cada forma de estilo.</h1>
+                <p class="hero-text">
+                    Moda, hogar, belleza y tecnología reunidos en una experiencia de compra serena, editorial y contemporánea.
+                </p>
+                <a href="#catalogo" class="btn btn-luxury">
+                    Descubrir catálogo
+                    <i class="fa-solid fa-arrow-right-long"></i>
+                </a>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Anterior</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Siguiente</span>
+        </button>
+    </section>
+
+    <div class="container luxury-container">
+
+        <section th:if="${discountedProducts != null and !discountedProducts.isEmpty()}" class="offer-block" aria-labelledby="ofertas-title">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">Edición limitada</span>
+                    <h2 id="ofertas-title" class="section-title">Ofertas de temporada</h2>
+                </div>
+                <p class="section-description mb-0">
+                    Piezas seleccionadas con descuento, presentadas con el mismo cuidado que una colección premium.
+                </p>
+            </div>
+
+            <div id="discountCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6500">
+                <div class="carousel-inner">
+                    <div th:each="prod, iter : ${discountedProducts}"
+                         th:if="${iter.index % 3 == 0}"
+                         th:class="|carousel-item ${iter.index == 0 ? 'active' : ''}|">
+
+                        <div class="row g-4 px-lg-5">
+                            <div class="col-12 col-md-4">
+                                <article class="card offer-card h-100 position-relative">
+                                    <div class="discount-badge">
+                                        <i class="fa-solid fa-tag"></i>
+                                        <span th:text="|-${discountedProducts[iter.index].discountPercentage}%|">-20%</span>
+                                    </div>
+                                    <div class="offer-media">
+                                        <img th:src="${discountedProducts[iter.index].imageUrl}"
+                                             th:alt="${discountedProducts[iter.index].title}">
+                                    </div>
+                                    <div class="card-body-premium d-flex flex-column">
+                                        <h3 class="product-title text-truncate" th:text="${discountedProducts[iter.index].title}">Producto destacado</h3>
+                                        <div class="price-row mt-auto">
+                                            <span class="price-old" th:text="${#numbers.formatCurrency(discountedProducts[iter.index].price)}">0,00 €</span>
+                                            <span class="price-current is-sale" th:text="${#numbers.formatCurrency(discountedProducts[iter.index].finalPrice)}">0,00 €</span>
+                                        </div>
+                                        <a th:href="@{/products/{id}(id=${discountedProducts[iter.index].id})}" class="btn btn-luxury-outline w-100 mt-3">
+                                            Ver oferta
+                                        </a>
+                                    </div>
+                                </article>
+                            </div>
+
+                            <div class="col-12 col-md-4" th:if="${iter.index + 1 < discountedProducts.size() and discountedProducts[iter.index + 1] != null}">
+                                <article class="card offer-card h-100 position-relative">
+                                    <div class="discount-badge">
+                                        <i class="fa-solid fa-tag"></i>
+                                        <span th:text="|-${discountedProducts[iter.index + 1].discountPercentage}%|">-20%</span>
+                                    </div>
+                                    <div class="offer-media">
+                                        <img th:src="${discountedProducts[iter.index + 1].imageUrl}"
+                                             th:alt="${discountedProducts[iter.index + 1].title}">
+                                    </div>
+                                    <div class="card-body-premium d-flex flex-column">
+                                        <h3 class="product-title text-truncate" th:text="${discountedProducts[iter.index + 1].title}">Producto destacado</h3>
+                                        <div class="price-row mt-auto">
+                                            <span class="price-old" th:text="${#numbers.formatCurrency(discountedProducts[iter.index + 1].price)}">0,00 €</span>
+                                            <span class="price-current is-sale" th:text="${#numbers.formatCurrency(discountedProducts[iter.index + 1].finalPrice)}">0,00 €</span>
+                                        </div>
+                                        <a th:href="@{/products/{id}(id=${discountedProducts[iter.index + 1].id})}" class="btn btn-luxury-outline w-100 mt-3">
+                                            Ver oferta
+                                        </a>
+                                    </div>
+                                </article>
+                            </div>
+
+                            <div class="col-12 col-md-4" th:if="${iter.index + 2 < discountedProducts.size() and discountedProducts[iter.index + 2] != null}">
+                                <article class="card offer-card h-100 position-relative">
+                                    <div class="discount-badge">
+                                        <i class="fa-solid fa-tag"></i>
+                                        <span th:text="|-${discountedProducts[iter.index + 2].discountPercentage}%|">-20%</span>
+                                    </div>
+                                    <div class="offer-media">
+                                        <img th:src="${discountedProducts[iter.index + 2].imageUrl}"
+                                             th:alt="${discountedProducts[iter.index + 2].title}">
+                                    </div>
+                                    <div class="card-body-premium d-flex flex-column">
+                                        <h3 class="product-title text-truncate" th:text="${discountedProducts[iter.index + 2].title}">Producto destacado</h3>
+                                        <div class="price-row mt-auto">
+                                            <span class="price-old" th:text="${#numbers.formatCurrency(discountedProducts[iter.index + 2].price)}">0,00 €</span>
+                                            <span class="price-current is-sale" th:text="${#numbers.formatCurrency(discountedProducts[iter.index + 2].finalPrice)}">0,00 €</span>
+                                        </div>
+                                        <a th:href="@{/products/{id}(id=${discountedProducts[iter.index + 2].id})}" class="btn btn-luxury-outline w-100 mt-3">
+                                            Ver oferta
+                                        </a>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="carousel-control-prev" type="button" data-bs-target="#discountCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon premium-control" aria-hidden="true"></span>
+                    <span class="visually-hidden">Anterior</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#discountCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon premium-control" aria-hidden="true"></span>
+                    <span class="visually-hidden">Siguiente</span>
+                </button>
+            </div>
+        </section>
+
+        <section id="catalogo" class="catalog-grid" aria-labelledby="catalogo-title">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">Catálogo</span>
+                    <h2 id="catalogo-title" class="section-title" th:text="${saludo}">Productos</h2>
+                </div>
+                <span class="result-pill" th:if="${products != null}" th:text="|${#lists.size(products)} resultados|">
+                    0 resultados
+                </span>
+            </div>
+
+            <div th:if="${products == null or products.isEmpty()}" class="empty-state">
+                <i class="fa-regular fa-gem"></i>
+                <h3 class="h4 mb-2">No hay productos disponibles</h3>
+                <p>Vuelve más tarde para descubrir nuevas piezas seleccionadas.</p>
+            </div>
+
+            <div th:if="${products != null and !products.isEmpty()}" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                <div class="col" th:each="product : ${products}">
+                    <article class="card product-card h-100 position-relative">
+                        <div th:if="${product.discountPercentage != null and product.discountPercentage > 0}"
+                             class="discount-badge">
+                            <i class="fa-solid fa-tag"></i>
+                            <span th:text="|-${product.discountPercentage}%|">-20%</span>
+                        </div>
+
+                        <a th:href="@{/products/{id}(id=${product.id})}" class="product-media text-decoration-none" aria-label="Ver detalle del producto">
+                            <img th:src="${product.imageUrl}"
+                                 th:alt="${product.title}">
+                        </a>
+
+                        <div class="card-body-premium">
+                            <div class="product-meta">
+                                <span class="category-chip">Selección</span>
+                                <span class="brand-pill">
+                                    <i class="fa-regular fa-bookmark"></i>
+                                    <span th:text="${product.brand != null ? product.brand.name : 'Sin marca'}">Marca</span>
+                                </span>
+                            </div>
+
+                            <h3 class="product-title" th:text="${product.title}">Nombre del producto</h3>
+
+                            <div class="price-row mt-auto">
+                                <div th:if="${product.discountPercentage != null and product.discountPercentage > 0}">
+                                    <span class="price-old me-2" th:text="${#numbers.formatCurrency(product.price)}">0,00 €</span>
+                                    <span class="price-current is-sale" th:text="${#numbers.formatCurrency(product.finalPrice)}">0,00 €</span>
+                                </div>
+                                <div th:unless="${product.discountPercentage != null and product.discountPercentage > 0}">
+                                    <span class="price-current" th:text="${#numbers.formatCurrency(product.price)}">0,00 €</span>
+                                </div>
+                            </div>
+
+                            <div class="card-actions">
+                                <a th:href="@{/purchases/add/{id}(id=${product.id})}" class="btn btn-luxury w-100">
+                                    <i class="fa-solid fa-bag-shopping"></i>
+                                    Añadir al carrito
+                                </a>
+                                <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-luxury-outline w-100">
+                                    Ver producto
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{layout/footer :: footer}"></footer>
+<script th:replace="~{layout/footer :: scripts}"></script>
+
+</body>
+</html>

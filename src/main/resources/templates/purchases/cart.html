@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/security">
+
+<head th:replace="~{layout/head :: head('Carrito')}"></head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{layout/navbar :: navbar}"></nav>
+
+<style>
+    :root {
+        --shop-ink: #141414;
+        --shop-ink-soft: #252521;
+        --shop-charcoal: #0F100E;
+
+        --shop-muted: #686860;
+        --shop-muted-light: #8D8B82;
+
+        --shop-paper: #FFFDF8;
+        --shop-soft: #F7F2EA;
+        --shop-soft-2: #EEF2EB;
+        --shop-cream: #F3EDE2;
+
+        --shop-line: rgba(20, 20, 20, .10);
+        --shop-line-strong: rgba(20, 20, 20, .18);
+
+        --shop-sage: #8FA386;
+        --shop-sage-light: #A7B8A1;
+        --shop-sage-dark: #52634D;
+        --shop-sage-deep: #3F4D3B;
+        --shop-sage-soft: rgba(143, 163, 134, .18);
+
+        --shop-danger: #8A2F38;
+        --shop-danger-dark: #6F2029;
+
+        --shop-shadow: 0 18px 45px rgba(20, 20, 20, .08);
+        --shop-shadow-hover: 0 28px 70px rgba(20, 20, 20, .16);
+        --shop-shadow-cta: 0 16px 34px rgba(63, 77, 59, .30);
+    }
+
+    .shop-page {
+        color: var(--shop-ink);
+        background:
+                radial-gradient(circle at top left, rgba(143, 163, 134, .22), transparent 34rem),
+                radial-gradient(circle at 85% 8%, rgba(255, 253, 248, .90), transparent 28rem),
+                linear-gradient(180deg, var(--shop-paper) 0%, var(--shop-soft) 46%, #ffffff 100%);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+    }
+
+    .luxury-container {
+        max-width: 1220px;
+    }
+
+    .checkout-page {
+        flex: 1;
+        padding: clamp(3rem, 6vw, 5rem) 0 5.2rem;
+    }
+
+    .checkout-hero {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        padding: clamp(1.35rem, 3vw, 2.25rem);
+        overflow: hidden;
+        border: 1px solid rgba(143, 163, 134, .34);
+        border-radius: 32px;
+        background:
+                radial-gradient(circle at top right, rgba(143, 163, 134, .26), transparent 28rem),
+                linear-gradient(135deg, rgba(255, 253, 248, .98), rgba(247, 242, 234, .94));
+        box-shadow: var(--shop-shadow);
+    }
+
+    .checkout-hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: clamp(1.35rem, 3vw, 2.25rem);
+        right: clamp(1.35rem, 3vw, 2.25rem);
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(143, 163, 134, .95), transparent);
+    }
+
+    .checkout-hero::after {
+        content: "";
+        position: absolute;
+        right: -8rem;
+        bottom: -8rem;
+        width: 18rem;
+        height: 18rem;
+        border-radius: 50%;
+        background: rgba(143, 163, 134, .12);
+        pointer-events: none;
+    }
+
+    .checkout-hero > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .section-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: .72rem;
+        color: var(--shop-sage-dark);
+        font-size: .76rem;
+        font-weight: 850;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+    }
+
+    .section-kicker::before {
+        content: "";
+        width: 2.2rem;
+        height: 1px;
+        background: currentColor;
+    }
+
+    .section-title {
+        margin: .35rem 0 0;
+        color: var(--shop-ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.35rem, 5vw, 4.35rem);
+        line-height: .98;
+        letter-spacing: -.055em;
+        font-weight: 500;
+        text-wrap: balance;
+    }
+
+    .section-description {
+        max-width: 720px;
+        margin: 1rem 0 0;
+        color: var(--shop-muted);
+        line-height: 1.75;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: .75rem;
+    }
+
+    .btn-luxury,
+    .btn-luxury-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        min-height: 48px;
+        padding: .82rem 1.35rem;
+        border-radius: 999px;
+        font-size: .78rem;
+        font-weight: 850;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+                transform .22s ease,
+                box-shadow .22s ease,
+                background-color .22s ease,
+                border-color .22s ease,
+                color .22s ease,
+                opacity .22s ease;
+    }
+
+    .btn-luxury {
+        border: 1px solid var(--shop-sage-dark);
+        background: linear-gradient(135deg, var(--shop-sage) 0%, var(--shop-sage-dark) 100%);
+        color: #fff;
+        box-shadow: var(--shop-shadow-cta);
+    }
+
+    .btn-luxury:hover {
+        transform: translateY(-2px);
+        border-color: var(--shop-sage-deep);
+        background: linear-gradient(135deg, var(--shop-sage-dark) 0%, var(--shop-sage-deep) 100%);
+        color: #fff;
+        box-shadow: 0 22px 46px rgba(63, 77, 59, .38);
+    }
+
+    .btn-luxury:active {
+        transform: translateY(0);
+        box-shadow: 0 10px 24px rgba(63, 77, 59, .26);
+    }
+
+    .btn-luxury:focus-visible,
+    .btn-luxury-outline:focus-visible {
+        outline: 0;
+        box-shadow:
+                0 0 0 .22rem rgba(143, 163, 134, .32),
+                var(--shop-shadow-cta);
+    }
+
+    .btn-luxury:disabled {
+        border-color: rgba(82, 99, 77, .28);
+        background: rgba(82, 99, 77, .34);
+        color: rgba(255, 255, 255, .78);
+        box-shadow: none;
+        transform: none;
+        cursor: not-allowed;
+    }
+
+    .btn-luxury-outline {
+        border: 1px solid rgba(82, 99, 77, .38);
+        background: rgba(143, 163, 134, .10);
+        color: var(--shop-sage-deep);
+        backdrop-filter: blur(12px);
+    }
+
+    .btn-luxury-outline:hover {
+        transform: translateY(-2px);
+        border-color: var(--shop-sage-dark);
+        background: var(--shop-sage-dark);
+        color: #fff;
+        box-shadow: 0 16px 34px rgba(63, 77, 59, .22);
+    }
+
+    .secure-pill,
+    .summary-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .45rem;
+        border: 1px solid rgba(82, 99, 77, .18);
+        border-radius: 999px;
+        background: rgba(255, 253, 248, .82);
+        color: var(--shop-muted);
+        font-size: .76rem;
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        box-shadow: 0 10px 22px rgba(20, 20, 20, .04);
+    }
+
+    .secure-pill {
+        padding: .75rem 1rem;
+        color: var(--shop-sage-deep);
+        background: rgba(143, 163, 134, .14);
+    }
+
+    .summary-pill {
+        padding: .46rem .72rem;
+    }
+
+    .alert-luxury-success,
+    .alert-luxury-danger {
+        border-radius: 22px;
+        border-width: 1px;
+        padding: 1rem 1.15rem;
+        box-shadow: 0 12px 28px rgba(20, 20, 20, .05);
+    }
+
+    .alert-luxury-success {
+        border-color: rgba(82, 99, 77, .20);
+        background: rgba(143, 163, 134, .16);
+        color: var(--shop-sage-deep);
+    }
+
+    .alert-luxury-danger {
+        border-color: rgba(138, 47, 56, .18);
+        background: rgba(138, 47, 56, .08);
+        color: var(--shop-danger-dark);
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .summary-card,
+    .checkout-card,
+    .order-card,
+    .empty-state {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--shop-line);
+        border-radius: 30px;
+        background: rgba(255, 253, 248, .94);
+        box-shadow: var(--shop-shadow);
+        backdrop-filter: blur(12px);
+    }
+
+    .summary-card {
+        padding: 1.25rem;
+        border-radius: 24px;
+        transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease, background-color .24s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(82, 99, 77, .34);
+        background: #fff;
+        box-shadow: var(--shop-shadow-hover);
+    }
+
+    .summary-label {
+        margin: 0 0 .55rem;
+        color: var(--shop-sage-dark);
+        font-size: .72rem;
+        font-weight: 850;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+
+    .summary-value {
+        margin: 0;
+        color: var(--shop-ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.8rem;
+        font-weight: 500;
+        letter-spacing: -.04em;
+        line-height: 1.1;
+    }
+
+    .summary-value.success {
+        color: var(--shop-sage-deep);
+    }
+
+    .summary-text {
+        margin: .35rem 0 0;
+        color: var(--shop-muted);
+        font-size: .86rem;
+    }
+
+    .checkout-card-header,
+    .order-card-header {
+        padding: 1.35rem 1.5rem;
+        border-bottom: 1px solid var(--shop-line);
+        background:
+                radial-gradient(circle at top right, rgba(143, 163, 134, .18), transparent 18rem),
+                linear-gradient(135deg, rgba(255, 253, 248, .98), rgba(247, 242, 234, .88));
+    }
+
+    .checkout-card-title,
+    .order-card-title {
+        margin: 0;
+        color: var(--shop-ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.48rem;
+        font-weight: 500;
+        letter-spacing: -.03em;
+    }
+
+    .checkout-card-text,
+    .order-card-text {
+        margin: .3rem 0 0;
+        color: var(--shop-muted);
+        font-size: .9rem;
+        line-height: 1.6;
+    }
+
+    .checkout-card-body,
+    .order-card-body {
+        padding: 1.5rem;
+    }
+
+    .form-section {
+        margin-bottom: 1.8rem;
+    }
+
+    .form-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-label {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        margin-bottom: 1.1rem;
+        color: var(--shop-sage-dark);
+        font-size: .74rem;
+        font-weight: 850;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+
+    .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--shop-line);
+    }
+
+    .form-label {
+        margin-bottom: .45rem;
+        color: var(--shop-ink-soft);
+        font-size: .88rem;
+        font-weight: 800;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid rgba(20, 20, 20, .16);
+        border-radius: 16px;
+        padding: .82rem .95rem;
+        background-color: rgba(255, 253, 248, .96);
+        color: var(--shop-ink);
+        font-size: .95rem;
+        transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: rgba(82, 99, 77, .68);
+        box-shadow: 0 0 0 .22rem rgba(143, 163, 134, .22);
+        background-color: #fff;
+    }
+
+    .address-warning {
+        margin-top: .75rem;
+        padding: .9rem 1rem;
+        border: 1px solid rgba(138, 47, 56, .16);
+        border-radius: 18px;
+        background: rgba(138, 47, 56, .07);
+        color: var(--shop-danger-dark);
+        font-size: .88rem;
+    }
+
+    .address-warning a {
+        color: var(--shop-danger-dark);
+        font-weight: 850;
+    }
+
+    .card-number-wrapper {
+        position: relative;
+    }
+
+    .card-number-wrapper .form-control {
+        padding-right: 3rem;
+    }
+
+    .card-number-icon {
+        position: absolute;
+        top: 50%;
+        right: 1rem;
+        transform: translateY(-50%);
+        color: var(--shop-sage-dark);
+        pointer-events: none;
+    }
+
+    .payment-note {
+        display: flex;
+        gap: .7rem;
+        margin-top: 1.3rem;
+        padding: 1rem;
+        border: 1px solid rgba(82, 99, 77, .16);
+        border-radius: 20px;
+        background: rgba(143, 163, 134, .14);
+        color: var(--shop-sage-deep);
+        font-size: .88rem;
+        line-height: 1.6;
+    }
+
+    .payment-note i {
+        margin-top: .2rem;
+        color: var(--shop-sage-dark);
+    }
+
+    .order-card {
+        position: sticky;
+        top: 1.5rem;
+    }
+
+    .order-line-list {
+        display: grid;
+        gap: .85rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .order-line {
+        display: flex;
+        gap: .85rem;
+        padding: .85rem;
+        border: 1px solid var(--shop-line);
+        border-radius: 22px;
+        background: #fff;
+        transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .order-line:hover {
+        transform: translateY(-3px);
+        border-color: rgba(82, 99, 77, .30);
+        box-shadow: 0 16px 34px rgba(20, 20, 20, .08);
+    }
+
+    .order-line-image {
+        width: 76px;
+        height: 76px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid var(--shop-line);
+        border-radius: 18px;
+        background:
+                radial-gradient(circle at center, #ffffff 0%, #FAF7F0 52%, #EEF2EB 100%);
+        color: var(--shop-muted-light);
+        font-size: 1.35rem;
+    }
+
+    .order-line-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .order-line-content {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .order-line-title {
+        margin: 0;
+        color: var(--shop-ink);
+        font-size: .95rem;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .order-line-meta {
+        margin-top: .28rem;
+        color: var(--shop-muted);
+        font-size: .82rem;
+    }
+
+    .order-line-price-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        margin-top: .55rem;
+    }
+
+    .order-line-price {
+        color: var(--shop-sage-deep);
+        font-weight: 900;
+    }
+
+    .order-line-original {
+        color: var(--shop-muted-light);
+        font-size: .82rem;
+        text-decoration: line-through;
+    }
+
+    .discount-pill,
+    .no-discount-pill {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        margin-top: .45rem;
+        padding: .28rem .58rem;
+        border-radius: 999px;
+        font-size: .72rem;
+        font-weight: 850;
+    }
+
+    .discount-pill {
+        background: rgba(138, 47, 56, .10);
+        color: var(--shop-danger-dark);
+    }
+
+    .no-discount-pill {
+        border: 1px solid var(--shop-line);
+        background: #fff;
+        color: var(--shop-muted);
+    }
+
+    .order-total-box {
+        position: relative;
+        overflow: hidden;
+        padding: 1.2rem;
+        border-radius: 24px;
+        background:
+                radial-gradient(circle at top right, rgba(143, 163, 134, .26), transparent 16rem),
+                linear-gradient(135deg, var(--shop-charcoal), var(--shop-ink-soft));
+        color: #fff;
+        box-shadow: 0 18px 44px rgba(20, 20, 20, .18);
+    }
+
+    .order-total-box::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid rgba(255, 255, 255, .10);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .order-total-row {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .order-total-label {
+        color: rgba(255, 255, 255, .74);
+        font-size: .82rem;
+        font-weight: 850;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .order-total-value {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 2rem;
+        font-weight: 500;
+        letter-spacing: -.04em;
+        white-space: nowrap;
+    }
+
+    .checkout-submit {
+        width: 100%;
+        margin-top: 1rem;
+        padding: 1rem 1.35rem;
+    }
+
+    .service-list {
+        display: grid;
+        gap: .7rem;
+        margin-top: 1.25rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid var(--shop-line);
+    }
+
+    .service-item {
+        display: flex;
+        gap: .7rem;
+        color: var(--shop-muted);
+        font-size: .86rem;
+        line-height: 1.5;
+    }
+
+    .service-item i {
+        margin-top: .2rem;
+        color: var(--shop-sage-dark);
+    }
+
+    .empty-state {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 3.2rem 1.5rem;
+        text-align: center;
+        border-style: dashed;
+        border-color: rgba(82, 99, 77, .28);
+        background:
+                radial-gradient(circle at top, rgba(143, 163, 134, .14), transparent 20rem),
+                rgba(255, 253, 248, .82);
+    }
+
+    .empty-icon {
+        width: 74px;
+        height: 74px;
+        display: inline-grid;
+        place-items: center;
+        margin-bottom: 1.1rem;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--shop-sage-dark);
+        box-shadow: 0 16px 36px rgba(20, 20, 20, .08);
+        font-size: 1.7rem;
+    }
+
+    .empty-title {
+        margin: 0;
+        color: var(--shop-ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.85rem;
+        font-weight: 500;
+        letter-spacing: -.03em;
+    }
+
+    .empty-text {
+        max-width: 520px;
+        margin: .75rem auto 1.5rem;
+        color: var(--shop-muted);
+        line-height: 1.7;
+    }
+
+    .empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .8rem;
+    }
+
+    @media (max-width: 991.98px) {
+        .checkout-page {
+            padding: 3rem 0 4rem;
+        }
+
+        .checkout-hero {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .hero-actions {
+            justify-content: flex-start;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .order-card {
+            position: static;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .checkout-hero {
+            border-radius: 24px;
+        }
+
+        .hero-actions,
+        .empty-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .hero-actions .btn,
+        .empty-actions .btn {
+            width: 100%;
+        }
+
+        .section-title {
+            font-size: clamp(2.1rem, 12vw, 3.2rem);
+        }
+
+        .order-total-row,
+        .order-line-price-row {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+<main class="checkout-page">
+    <div class="container checkout-shell">
+
+        <section class="checkout-hero">
+            <div>
+                <span class="checkout-eyebrow">Resumen de tu pedido</span>
+
+                <h1 class="checkout-title">
+                    Finalizar compra
+                </h1>
+
+                <p class="checkout-subtitle">
+                    Revisa tu pedido, selecciona la dirección de envío y completa los datos de pago
+                    para confirmar la compra de forma segura.
+                </p>
+            </div>
+
+            <div class="hero-actions">
+                <a th:href="@{/purchases}" class="btn btn-premium-secondary">
+                    <i class="fa-solid fa-arrow-left-long me-2"></i>
+                    Volver
+                </a>
+
+                <span th:if="${cart != null}" class="secure-pill">
+                    <i class="fa-solid fa-lock"></i>
+                    Pago seguro simulado
+                </span>
+            </div>
+        </section>
+
+        <div th:if="${message}"
+             class="alert alert-premium-success alert-dismissible fade show"
+             role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>
+            <span th:text="${message}">
+                Operación realizada correctamente.
+            </span>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-premium-danger alert-dismissible fade show"
+             role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            <span th:text="${errorMessage}">
+                Ha ocurrido un error.
+            </span>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+        </div>
+
+        <section th:if="${cart == null}" class="empty-cart-card">
+            <div class="empty-icon">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+
+            <h2 class="empty-title">
+                Tu carrito está vacío
+            </h2>
+
+            <p class="empty-text">
+                Aún no has empezado tu compra. Explora el catálogo y añade productos para
+                continuar con el proceso de pedido.
+            </p>
+
+            <div class="empty-actions">
+                <a th:href="@{/products}" class="btn btn-premium-primary">
+                    <i class="fa-solid fa-store me-2"></i>
+                    Ver productos
+                </a>
+
+                <a th:href="@{/purchases}" class="btn btn-premium-secondary">
+                    <i class="fa-solid fa-cart-shopping me-2"></i>
+                    Volver a compras
+                </a>
+            </div>
+        </section>
+
+        <div th:if="${cart != null}">
+
+            <section class="summary-grid">
+                <article class="summary-card">
+                    <p class="summary-label">ID de la compra</p>
+
+                    <p class="summary-value font-monospace text-break"
+                       style="font-size: 1rem;"
+                       th:text="${cart.id}">
+                        ID
+                    </p>
+
+                    <p class="summary-text">
+                        Referencia interna del pedido.
+                    </p>
+                </article>
+
+                <article class="summary-card">
+                    <p class="summary-label">Productos</p>
+
+                    <p class="summary-value"
+                       th:text="${lines != null ? lines.size() : 0}">
+                        0
+                    </p>
+
+                    <p class="summary-text">
+                        Artículos incluidos.
+                    </p>
+                </article>
+
+                <article class="summary-card">
+                    <p class="summary-label">Total</p>
+
+                    <p class="summary-value success"
+                       th:text="${cart.totalPrice != null ? #numbers.formatDecimal(cart.totalPrice, 1, 2) + ' €' : '0,00 €'}">
+                        0,00 €
+                    </p>
+
+                    <p class="summary-text">
+                        Total con descuentos aplicados.
+                    </p>
+                </article>
+            </section>
+
+            <div class="row g-4 align-items-start">
+
+                <div class="col-lg-7">
+                    <section class="checkout-card">
+
+                        <div class="checkout-card-header">
+                            <h2 class="checkout-card-title">
+                                Datos de compra
+                            </h2>
+
+                            <p class="checkout-card-text">
+                                Completa la información necesaria para preparar el envío y validar el pago.
+                            </p>
+                        </div>
+
+                        <div class="checkout-card-body">
+
+                            <form id="paymentForm"
+                                  th:action="@{/purchases/cart/pay}"
+                                  th:object="${paymentCard}"
+                                  method="post"
+                                  class="needs-validation"
+                                  novalidate>
+
+                                <input type="hidden"
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <div class="form-section">
+                                    <div class="section-label">
+                                        Datos de envío
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label for="addressId" class="form-label">
+                                            Dirección de envío
+                                        </label>
+
+                                        <select class="form-select"
+                                                id="addressId"
+                                                name="addressId"
+                                                required>
+                                            <option value="">
+                                                Selecciona una dirección
+                                            </option>
+
+                                            <option th:each="address : ${addresses}"
+                                                    th:value="${address.id}"
+                                                    th:text="|${address.street} ${address.number}, ${address.city}, ${address.state}, ${address.zipCode}, ${address.country}|">
+                                                Dirección
+                                            </option>
+                                        </select>
+
+                                        <div class="invalid-feedback">
+                                            Selecciona una dirección de envío.
+                                        </div>
+
+                                        <div th:if="${addresses == null or addresses.isEmpty()}"
+                                             class="address-warning">
+                                            <i class="fa-solid fa-location-dot me-1"></i>
+                                            No tienes direcciones guardadas.
+                                            <a th:href="@{/addresses/new}">
+                                                Agregar dirección
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label for="shippingMode" class="form-label">
+                                            Tipo de envío
+                                        </label>
+
+                                        <select class="form-select"
+                                                id="shippingMode"
+                                                name="shippingMode"
+                                                required>
+                                            <option value="">
+                                                Selecciona un tipo de envío
+                                            </option>
+
+                                            <option th:each="mode : ${shippingModes}"
+                                                    th:value="${mode}"
+                                                    th:text="${mode.label}">
+                                                Estándar
+                                            </option>
+                                        </select>
+
+                                        <div class="invalid-feedback">
+                                            Selecciona un tipo de envío.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <div class="section-label">
+                                        Datos de la tarjeta
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label for="cardHolderName" class="form-label">
+                                            Nombre del titular
+                                        </label>
+
+                                        <input type="text"
+                                               class="form-control"
+                                               id="cardHolderName"
+                                               th:field="*{cardHolderName}"
+                                               placeholder="Como aparece en la tarjeta"
+                                               autocomplete="cc-name"
+                                               required>
+
+                                        <div class="invalid-feedback">
+                                            Introduce el nombre del titular.
+                                        </div>
+
+                                        <div class="text-danger small mt-1"
+                                             th:if="${#fields.hasErrors('cardHolderName')}"
+                                             th:errors="*{cardHolderName}">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label for="cardNumber" class="form-label">
+                                            Número de tarjeta
+                                        </label>
+
+                                        <div class="card-number-wrapper">
+                                            <input type="text"
+                                                   class="form-control"
+                                                   id="cardNumber"
+                                                   th:field="*{cardNumber}"
+                                                   placeholder="0000 0000 0000 0000"
+                                                   inputmode="numeric"
+                                                   autocomplete="cc-number"
+                                                   maxlength="19"
+                                                   required>
+
+                                            <span class="card-number-icon">
+                                                <i class="fa-regular fa-credit-card"></i>
+                                            </span>
+                                        </div>
+
+                                        <div class="invalid-feedback">
+                                            Introduce un número de tarjeta válido.
+                                        </div>
+
+                                        <div class="text-danger small mt-1"
+                                             th:if="${#fields.hasErrors('cardNumber')}"
+                                             th:errors="*{cardNumber}">
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="expirationMonth" class="form-label">
+                                                Mes de caducidad
+                                            </label>
+
+                                            <input type="number"
+                                                   class="form-control"
+                                                   id="expirationMonth"
+                                                   th:field="*{expirationMonth}"
+                                                   min="1"
+                                                   max="12"
+                                                   placeholder="MM"
+                                                   inputmode="numeric"
+                                                   autocomplete="cc-exp-month"
+                                                   required>
+
+                                            <div class="invalid-feedback">
+                                                Introduce un mes válido entre 1 y 12.
+                                            </div>
+
+                                            <div class="text-danger small mt-1"
+                                                 th:if="${#fields.hasErrors('expirationMonth')}"
+                                                 th:errors="*{expirationMonth}">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label for="expirationYear" class="form-label">
+                                                Año de caducidad
+                                            </label>
+
+                                            <input type="number"
+                                                   class="form-control"
+                                                   id="expirationYear"
+                                                   th:field="*{expirationYear}"
+                                                   min="2026"
+                                                   placeholder="AAAA"
+                                                   inputmode="numeric"
+                                                   autocomplete="cc-exp-year"
+                                                   required>
+
+                                            <div class="invalid-feedback">
+                                                Introduce un año válido.
+                                            </div>
+
+                                            <div class="text-danger small mt-1"
+                                                 th:if="${#fields.hasErrors('expirationYear')}"
+                                                 th:errors="*{expirationYear}">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4">
+                                        <label for="cvv" class="form-label">
+                                            CVV
+                                        </label>
+
+                                        <input type="password"
+                                               class="form-control"
+                                               id="cvv"
+                                               th:field="*{cvv}"
+                                               placeholder="123"
+                                               inputmode="numeric"
+                                               autocomplete="cc-csc"
+                                               maxlength="4"
+                                               required>
+
+                                        <div class="invalid-feedback">
+                                            Introduce el código de seguridad.
+                                        </div>
+
+                                        <div class="text-danger small mt-1"
+                                             th:if="${#fields.hasErrors('cvv')}"
+                                             th:errors="*{cvv}">
+                                        </div>
+                                    </div>
+
+                                    <div class="payment-note">
+                                        <i class="fa-solid fa-shield-heart"></i>
+                                        <span>
+                                            Este pago es simulado. La información se valida para completar
+                                            el flujo de compra, pero no se realiza ningún cargo real.
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <button type="submit"
+                                        class="btn btn-premium-primary checkout-submit"
+                                        th:disabled="${lines == null or lines.isEmpty() or addresses == null or addresses.isEmpty()}">
+                                    <i class="fa-solid fa-lock me-2"></i>
+                                    Confirmar compra
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-5">
+                    <aside class="order-card">
+
+                        <div class="order-card-header">
+                            <h2 class="order-card-title">
+                                Resumen del pedido
+                            </h2>
+
+                            <p class="order-card-text">
+                                Revisa los productos antes de confirmar la compra.
+                            </p>
+                        </div>
+
+                        <div class="order-card-body">
+
+                            <div th:if="${lines != null and !lines.isEmpty()}"
+                                 class="order-line-list">
+
+                                <article class="order-line"
+                                         th:each="line : ${lines}">
+
+                                    <div class="order-line-image">
+                                        <i class="fa-solid fa-book-open"></i>
+                                    </div>
+
+                                    <div class="order-line-content">
+                                        <p class="order-line-title"
+                                           th:text="${line.product != null ? line.product.title : 'Producto'}">
+                                            Producto
+                                        </p>
+
+                                        <div class="order-line-meta">
+                                            Cantidad:
+                                            <strong th:text="${line.quantity}">
+                                                1
+                                            </strong>
+                                        </div>
+
+                                        <div class="order-line-meta"
+                                             th:if="${line.product != null}"
+                                             th:text="${line.product.isbn != null ? line.product.isbn : 'Sin referencia'}">
+                                            Sin referencia
+                                        </div>
+
+                                        <div class="order-line-price-row"
+                                             th:if="${line.product != null}"
+                                             th:with="unitPrice=${line.product.finalPrice != null ? line.product.finalPrice : line.product.price},
+                                                      subtotal=${unitPrice * line.quantity}">
+                                            <span class="order-line-price"
+                                                  th:text="${#numbers.formatDecimal(subtotal, 1, 2) + ' €'}">
+                                                0,00 €
+                                            </span>
+
+                                            <span class="order-line-original"
+                                                  th:if="${line.product.discountPercentage != null and line.product.discountPercentage > 0}"
+                                                  th:text="${#numbers.formatDecimal(line.product.price * line.quantity, 1, 2) + ' €'}">
+                                                0,00 €
+                                            </span>
+                                        </div>
+
+                                        <span th:if="${line.product != null and line.product.discountPercentage != null and line.product.discountPercentage > 0}"
+                                              class="discount-pill"
+                                              th:text="${#numbers.formatDecimal(line.product.discountPercentage, 1, 0) + '% dto.'}">
+                                            0% dto.
+                                        </span>
+
+                                        <span th:if="${line.product == null or line.product.discountPercentage == null or line.product.discountPercentage <= 0}"
+                                              class="no-discount-pill">
+                                            Sin descuento
+                                        </span>
+                                    </div>
+
+                                </article>
+                            </div>
+
+                            <div th:if="${lines == null or lines.isEmpty()}"
+                                 class="text-muted small mb-3">
+                                No hay líneas de pedido disponibles.
+                            </div>
+
+                            <div class="order-total-box">
+                                <div class="order-total-row">
+                                    <span class="order-total-label">
+                                        Total
+                                    </span>
+
+                                    <span class="order-total-value"
+                                          th:text="${cart.totalPrice != null ? #numbers.formatDecimal(cart.totalPrice, 1, 2) + ' €' : '0,00 €'}">
+                                        0,00 €
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="service-list">
+                                <div class="service-item">
+                                    <i class="fa-solid fa-truck-fast"></i>
+                                    <span>Envío preparado según la modalidad seleccionada.</span>
+                                </div>
+
+                                <div class="service-item">
+                                    <i class="fa-solid fa-receipt"></i>
+                                    <span>Recibirás la confirmación del pedido al finalizar la compra.</span>
+                                </div>
+
+                                <div class="service-item">
+                                    <i class="fa-solid fa-shield-heart"></i>
+                                    <span>Proceso de checkout protegido y validado.</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </aside>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{layout/footer :: footer}"></footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('paymentForm');
+        const cardNumberInput = document.getElementById('cardNumber');
+        const expirationMonthInput = document.getElementById('expirationMonth');
+        const expirationYearInput = document.getElementById('expirationYear');
+        const cvvInput = document.getElementById('cvv');
+
+        if (cardNumberInput) {
+            cardNumberInput.addEventListener('input', function () {
+                let value = cardNumberInput.value.replace(/\D/g, '').slice(0, 16);
+                value = value.replace(/(.{4})/g, '$1 ').trim();
+                cardNumberInput.value = value;
+            });
+        }
+
+        if (expirationMonthInput) {
+            expirationMonthInput.addEventListener('input', function () {
+                expirationMonthInput.value = expirationMonthInput.value.replace(/\D/g, '').slice(0, 2);
+            });
+        }
+
+        if (expirationYearInput) {
+            expirationYearInput.addEventListener('input', function () {
+                expirationYearInput.value = expirationYearInput.value.replace(/\D/g, '').slice(0, 4);
+            });
+        }
+
+        if (cvvInput) {
+            cvvInput.addEventListener('input', function () {
+                cvvInput.value = cvvInput.value.replace(/\D/g, '').slice(0, 4);
+            });
+        }
+
+        if (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                form.classList.add('was-validated');
+            });
+        }
+    });
+</script>
+
+<script th:replace="~{layout/footer :: scripts}"></script>
+
+</body>
+</html>
